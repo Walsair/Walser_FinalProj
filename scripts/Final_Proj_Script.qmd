@@ -36,6 +36,7 @@ library(vegan)
 ```{r}
 
 # 2. Load in Data
+# Weeks 3 & 6
 plots  <- read_csv("../data/raw/Plot.csv")
 trees  <- read_csv("../data/raw/Tree_Data.csv")
 ground <- read_csv("../data/raw/Ground_Comp_Data.csv")
@@ -45,16 +46,19 @@ logs   <- read_csv("../data/raw/Log_Data.csv")
 
 ```{r}
 
-# 3. Tidy the Data
 
+# 3. Tidy the Data
+# Weeks 3, 6, & 7
 #3a remove extra spaces from column names
 ground <- ground |>
   rename_with(str_trim)
 
+# Weeks 3 & 7
 #3b group from plot_id prefix
 plots <- plots |>
   mutate(group = str_remove(plot_id, "[0-9]+"))
 
+# Weeks 2, 7, &1 2
 #3c fix species spelling and mark live trees
 trees <- trees |>
   mutate(tree_sp = toupper(str_remove_all(tree_sp, " ")),
@@ -64,7 +68,7 @@ trees <- trees |>
 
 logs <- logs |>
   mutate(log_sp = toupper(log_sp))
-
+# Weeks 2 and 3
 #3d basal area (m2) of each tree
 trees <- trees |>
   mutate(ba_m2 = pi * (dbh / 200)^2)
@@ -75,7 +79,7 @@ trees <- trees |>
 
 # 4. Summarize Each Data Sheet to One Row per Plot
 # Each plot is 30 x 30 m = 0.09 ha.
-
+# Weeks 2, 3, 4, and 12
 #4a live trees
 tree_plot <- trees |>
   filter(live) |>
@@ -113,6 +117,7 @@ ground_plot <- ground |>
             bare_soil = mean(bare_soil),
             .groups = "drop")
 
+# Weeks 3 and 4
 #4d densiometer canopy cover (1.47 x sum of 4 readings, averaged over 9 points)
 canopy_plot <- dens |>
   pivot_longer(center:W_15, names_to = "station", values_to = "count") |>
@@ -121,6 +126,7 @@ canopy_plot <- dens |>
   group_by(plot_id) |>
   summarize(canopy_pct = mean(station_pct), .groups = "drop")
 
+# Weeks 2, 3, and 4
 #4e logs: number and volume per plot (Smalian's formula)
 log_plot <- logs |>
   mutate(vol_m3 = length * (pi * (large_dia / 200)^2 + pi * (small_dia / 200)^2) / 2) |>
@@ -130,6 +136,7 @@ log_plot <- logs |>
             decayed_log_vol_m3ha = sum(vol_m3[log_class >= 4]) / 0.09,
             .groups = "drop")
 
+# Weeks 2, 4, and 12
 #4f species composition of live trees (used for the composition check in section 14)
 spp_plot <- trees |>
   filter(live) |>
@@ -137,6 +144,7 @@ spp_plot <- trees |>
   summarize(primary_lba   = sum(ba_m2[tree_sp == "PIEN" | tree_sp == "PSME" | tree_sp == "ABCO"]) / 0.09,
             .groups = "drop")
 
+# Weeks 2, 4, and 6
 #4g tree species diversity of live trees
 spp_counts <- trees |>
   filter(live) |>
@@ -152,6 +160,7 @@ div_plot$evenness <- div_plot$shannon / log(rowSums(comm > 0))
 
 ```{r}
 
+#Weeks 3, 4, and 6
 # 5. Join Everything Into One Table
 plot_data_537 <- plots |>
   left_join(tree_plot, by = "plot_id") |>
@@ -172,11 +181,13 @@ write_csv(plot_data_537, "../data/processed/plot_data_537_combined_537.csv")
 
 # 6. Paired Data: Each Midden With Its Own Control
 
+# Weeks 2, 3, and 12
 #6a Mt Graham plots only; y = 1 midden (used), 0 control (available)
 all_data_537 <- as.data.frame(plot_data_537[plot_data_537$group == "MG" | plot_data_537$group == "MGC", ])
 all_data_537$y <- ifelse(all_data_537$group == "MG", 1, 0)
 table(all_data_537$y)
 
+# Weeks 2, 4, and 13
 #6b which control goes with which midden (same id = a pair) 
 pair_key <- data.frame(
   plot_id = c("MG02", "MGC02", "MG03", "MGC03", "MG05", "MGC05", "MG04", "MGC04",
@@ -187,7 +198,8 @@ pair_key <- data.frame(
 paired <- merge(all_data_537, pair_key, by = "plot_id")
 table(paired$id, paired$y)      
 
-#6b boxplot of live basal area
+# Weeks 5 and 6
+#6c boxplot of live basal area
 lba_fig_537 <- ggplot(plot_data_537, aes(x = group, y = lba_m2ha, fill = group)) +
   geom_boxplot() +
   labs(x = "Group", y = "Live basal area (m2/ha)", fill = "Group") +
@@ -200,6 +212,7 @@ ggsave("../figures/lba_fig_537.png", plot = lba_fig_537)
 
 #7. Relationships Between Covariates
 
+# Weeks 5 and 11
 #7a canopy cover vs live basal area
 ggplot(plot_data_537, aes(x = lba_m2ha, y = canopy_pct)) +
   geom_point(aes(color = group), size = 3) +
@@ -209,6 +222,7 @@ ggplot(plot_data_537, aes(x = lba_m2ha, y = canopy_pct)) +
 
 canopy_lm <- lm(canopy_pct ~ lba_m2ha, data = plot_data_537)
 summary(canopy_lm)
+
 
 #7b Total basal area vs Lorey's Height
 lmh_tba_537 <- ggplot(plot_data_537, aes(x = lorey_ht_m, y = total_ba_m2ha)) +
