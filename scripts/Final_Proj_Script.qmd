@@ -1,0 +1,221 @@
+---
+title: "Final_Proj_Script"
+format: gfm
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r}
+
+# seperate into different code chunks for each number.
+# 1. Packages
+library(tidyverse)
+library(vegan)
+```
+
+```{r}
+
+# 2. Load in Data
+plots  <- read_csv("../data/raw/Plot.csv")
+trees  <- read_csv("../data/raw/Tree_Data.csv")
+ground <- read_csv("../data/raw/Ground_Comp_Data.csv")
+dens   <- read_csv("../data/raw/Densiometer_Data.csv")
+logs   <- read_csv("../data/raw/Log_Data.csv")
+```
+
+```{r}
+
+# 3. Tidy the Data
+
+#3a remove extra spaces from column names
+ground <- ground |>
+  rename_with(str_trim)
+
+#3b group from plot_id prefix
+plots <- plots |>
+  mutate(group = str_remove(plot_id, "[0-9]+"))
+
+#3c fix species spelling and mark live trees
+trees <- trees |>
+  mutate(tree_sp = toupper(str_remove_all(tree_sp, " ")),
+         tree_sp = if_else(tree_sp == "A.JUNIPER" | tree_sp == "A.JUN", "AJUN", tree_sp),
+         tree_sp = if_else(tree_sp == "G.OAK", "OAK", tree_sp),
+         live = tree_class == 0)
+
+logs <- logs |>
+  mutate(log_sp = toupper(log_sp))
+
+#3d basal area (m2) of each tree
+trees <- trees |>
+  mutate(ba_m2 = pi * (dbh / 200)^2)
+```
+
+```{r}
+
+
+# 4. Summarize Each Data Sheet to One Row per Plot
+# Each plot is 30 x 30 m = 0.09 ha.
+
+#4a live trees
+tree_plot <- trees |>
+  filter(live) |>
+  group_by(plot_id) |>
+  summarize(live_stems = n(),
+            stems_ha = n() / 0.09,
+            lba_m2ha = sum(ba_m2) / 0.09,
+            qmd_cm = sqrt(mean(dbh^2)),
+            lorey_ht_m = sum(tree_height * ba_m2) / sum(ba_m2),   
+            sd_ht_m = sd(tree_height),                            
+            small_live_ha = sum(dbh < 20) / 0.09,                 
+            medium_live_ha = sum(dbh >= 20 & dbh < 40) / 0.09,    
+            sdi = (n() / 0.09) * (sqrt(mean(dbh^2)) / 25.4)^1.605, 
+            .groups = "drop")
+
+#4b all trees (live + dead): basal area, snags, large trees
+dead_plot <- trees |>
+  group_by(plot_id) |>
+  summarize(total_ba_m2ha  = sum(ba_m2) / 0.09,
+            live_ba_ratio  = sum(ba_m2[live]) / sum(ba_m2),       
+            snags_ha       = sum(!live) / 0.09,
+            large_snags_ha = sum(!live & dbh >= 40) / 0.09,
+            large_live_ha  = sum(live & dbh >= 40) / 0.09,
+            .groups = "drop")
+
+#4c ground cover: mean of the 5 quadrats per plot
+ground_plot <- ground |>
+  group_by(plot_id) |>
+  summarize(litter_depth = mean(litter_depth, na.rm = TRUE),
+            duff_depth = mean(duff_depth, na.rm = TRUE),
+            moss_herb_veg = mean(moss_herb_veg),
+            duff_litter = mean(duff_litter),
+            rocks = mean(rocks),
+            woody_debris = mean(woody_debris),
+            bare_soil = mean(bare_soil),
+            .groups = "drop")
+
+#4d densiometer canopy cover (1.47 x sum of 4 readings, averaged over 9 points)
+canopy_plot <- dens |>
+  pivot_longer(center:W_15, names_to = "station", values_to = "count") |>
+  group_by(plot_id, station) |>
+  summarize(station_pct = 1.47 * sum(count), .groups = "drop") |>
+  group_by(plot_id) |>
+  summarize(canopy_pct = mean(station_pct), .groups = "drop")
+
+#4e logs: number and volume per plot (Smalian's formula)
+log_plot <- logs |>
+  mutate(vol_m3 = length * (pi * (large_dia / 200)^2 + pi * (small_dia / 200)^2) / 2) |>
+  group_by(plot_id) |>
+  summarize(n_logs = n(),
+            log_vol_m3ha = sum(vol_m3) / 0.09,
+            decayed_log_vol_m3ha = sum(vol_m3[log_class >= 4]) / 0.09,
+            .groups = "drop")
+
+#4f species composition of live trees (used for the composition check in section 14)
+spp_plot <- trees |>
+  filter(live) |>
+  group_by(plot_id) |>
+  summarize(primary_lba   = sum(ba_m2[tree_sp == "PIEN" | tree_sp == "PSME" | tree_sp == "ABCO"]) / 0.09,
+            .groups = "drop")
+
+#4g tree species diversity of live trees
+spp_counts <- trees |>
+  filter(live) |>
+  count(plot_id, tree_sp) |>
+  pivot_wider(names_from = tree_sp, values_from = n, values_fill = 0)
+comm <- as.matrix(spp_counts[, -1])
+
+div_plot <- data.frame(plot_id = spp_counts$plot_id,
+                       shannon = diversity(comm, "shannon"),
+                       simpson = diversity(comm, "simpson"))
+div_plot$evenness <- div_plot$shannon / log(rowSums(comm > 0))  
+```
+
+```{r}
+
+# 5. Join Everything Into One Table
+plot_data_537 <- plots |>
+  left_join(tree_plot, by = "plot_id") |>
+  left_join(dead_plot, by = "plot_id") |>
+  left_join(ground_plot, by = "plot_id") |>
+  left_join(canopy_plot, by = "plot_id") |>
+  left_join(log_plot, by = "plot_id") |>
+  left_join(spp_plot, by = "plot_id") |>
+  left_join(div_plot, by = "plot_id") |>
+  mutate(n_logs = replace_na(n_logs, 0),
+         log_vol_m3ha = replace_na(log_vol_m3ha, 0),
+         decayed_log_vol_m3ha = replace_na(decayed_log_vol_m3ha, 0))
+
+write_csv(plot_data_537, "../data/processed/plot_data_537_combined_537.csv")
+```
+
+```{r}
+
+# 6. Paired Data: Each Midden With Its Own Control
+
+#6a Mt Graham plots only; y = 1 midden (used), 0 control (available)
+all_data_537 <- as.data.frame(plot_data_537[plot_data_537$group == "MG" | plot_data_537$group == "MGC", ])
+all_data_537$y <- ifelse(all_data_537$group == "MG", 1, 0)
+table(all_data_537$y)
+
+#6b which control goes with which midden (same id = a pair) 
+pair_key <- data.frame(
+  plot_id = c("MG02", "MGC02", "MG03", "MGC03", "MG05", "MGC05", "MG04", "MGC04",
+              "MG06", "MGC06", "MG08", "MGC01", "MG10", "MGC10", "MG09", "MGC09",
+              "MG07", "MGC08", "MG01", "MGC07"),
+  id      = rep(1:10, each = 2))
+
+paired <- merge(all_data_537, pair_key, by = "plot_id")
+table(paired$id, paired$y)      
+
+#6b boxplot of live basal area
+lba_fig_537 <- ggplot(plot_data_537, aes(x = group, y = lba_m2ha, fill = group)) +
+  geom_boxplot() +
+  labs(x = "Group", y = "Live basal area (m2/ha)", fill = "Group") +
+  theme_bw()
+
+ggsave("../figures/lba_fig_537.png", plot = lba_fig_537)
+```
+
+```{r}
+
+#7. Relationships Between Covariates
+
+#7a canopy cover vs live basal area
+ggplot(plot_data_537, aes(x = lba_m2ha, y = canopy_pct)) +
+  geom_point(aes(color = group), size = 3) +
+  geom_smooth(method = "lm", color = "black") +
+  labs(x = "Live basal area (m2/ha)", y = "Canopy cover (%)", color = "Group") +
+  theme_bw()
+
+canopy_lm <- lm(canopy_pct ~ lba_m2ha, data = plot_data_537)
+summary(canopy_lm)
+
+#7b Total basal area vs Lorey's Height
+lmh_tba_537 <- ggplot(plot_data_537, aes(x = lorey_ht_m, y = total_ba_m2ha)) +
+  geom_point(aes(color = group), size = 3) +
+  geom_smooth(method = "lm", color = "black") +
+  labs(x = "Lorey's Height (m)", y = "Total Basal Area (m2/ha)", color = "Group") +
+  theme_bw()
+
+ggsave("../figures/lmh_tba_537.png", plot = lmh_tba_537)
+```
