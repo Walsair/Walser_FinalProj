@@ -10,27 +10,18 @@ Quarto enables you to weave together content and executable code into a finished
 
 ## Running Code
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
-```{r}
-1 + 1
-```
-
-You can add options to executable code like this
-
-```{r}
-#| echo: false
-2 * 2
-```
-
 The `echo: false` option disables the printing of code (only output is displayed).
 
 ```{r}
 
 # seperate into different code chunks for each number.
 # 1. Packages
+#install.packages("vegan")
+
 library(tidyverse)
 library(vegan)
+
+
 ```
 
 ```{r}
@@ -76,10 +67,10 @@ trees <- trees |>
 
 ```{r}
 
-
 # 4. Summarize Each Data Sheet to One Row per Plot
 # Each plot is 30 x 30 m = 0.09 ha.
 # Weeks 2, 3, 4, and 12
+
 #4a live trees
 tree_plot <- trees |>
   filter(live) |>
@@ -211,6 +202,8 @@ ggsave("../figures/lba_fig_537.png", plot = lba_fig_537)
 ```{r}
 
 #7. Relationships Between Covariates
+
+#REVIEW: Plotting Relationships Between Covariates- more description in titles!
 
 # Weeks 5 and 11
 #7a canopy cover vs live basal area
