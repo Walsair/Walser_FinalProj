@@ -25,6 +25,8 @@ Ex: First, I used "pivot_longer" from Week 6- Tidy Data to turn my acoustic data
 
 #4. you had new plot codes that we didn't go over in class, explain what they are, why you chose them, and what they are intended to show or how to read them.
 
+#5 Be careful with file naming... having two plots with very similar names may cause confusion or mis-uploading wrong figure to wrong place.
+
 #6 Still not sure what's being done or why, more detail/background is needed.
 
 #7. Relationships Between Covariates
