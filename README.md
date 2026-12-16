@@ -65,3 +65,4 @@ Week 12: Making Choices	if/else statement labeling covariates retained or droppe
 
 Week 13: Iteration	for loop fitting 30 models (lines 278–288); for loop for screening (lines 305–311)
 
+H
