@@ -64,3 +64,4 @@ Week 11: Functions	aicc_clogit(), written to calculate AICc: lines 252–256
 Week 12: Making Choices	if/else statement labeling covariates retained or dropped: lines 298–308
 
 Week 13: Iteration	for loop fitting 30 models (lines 273–283); for loop for screening (lines 298–308)
+
