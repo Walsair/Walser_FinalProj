@@ -35,7 +35,7 @@ Log_Data.csv	One row per downed log (≥ 2 m long, ≥ 20 cm large-end diameter)
 
 1. Clone the repository and open Final_Project.Rproj in RStudio.
 2. Install the packages if needed: tidyverse, vegan and survival.
-3. Open code/Final_Proj_Script.qmd and click Render. There is only one Quarto file, 
+3. Open code/Walser_Final_Proj_Script_FIN.qmd and click Render. There is only one Quarto file, 
 and it runs from top to bottom. All file paths are relative, so no changes are needed.
 
 
@@ -45,11 +45,11 @@ Week 2:	Intro to R	Vectors, data frames and indexing throughout; e.g. lines 62�
 
 Week 3:	Data Tables	read_csv(), mutate(), filter(), arrange(), select(): lines 37–43, 51–79, 285–290, 326–333
 
-Week 4:	Groups and Joins	group_by() + summarize() (lines 83–162), left_join() (lines 168–184), merge() (lines 197–206)
+Week 4:	Groups and Joins	group_by() + summarize() (lines 83–162), left_join() (lines 168–184), merge() (lines 197–208)
 
 Week 5:	Data Visualization	Boxplots and scatterplots with ggplot(): lines 208–216, 222–244, 335–345
 
-Week 6:	Tidy Data	pivot_longer() (lines 123–130, 326–333), pivot_wider() (lines 150–155)
+Week 6:	Tidy Data	pivot_longer() (lines 123–130, 326–333), pivot_wider() (lines 150–158)
 
 Week 7:	Dates and Strings	str_trim(), str_remove(), str_remove_all(), toupper(): lines 51–70
 
@@ -59,9 +59,9 @@ Week 9:	Reproducibility in RStudio	RStudio Project with data/, code/ and figures
 
 Week 10: Version Control	Project tracked with Git and hosted in this GitHub repository
 
-Week 11: Functions	aicc_clogit(), written to calculate AICc: lines 252–256
+Week 11: Functions	aicc_clogit(), written to calculate AICc: lines 257–259
 
-Week 12: Making Choices	if/else statement labeling covariates retained or dropped: lines 298–308
+Week 12: Making Choices	if/else statement labeling covariates retained or dropped: lines 305–311
 
-Week 13: Iteration	for loop fitting 30 models (lines 273–283); for loop for screening (lines 298–308)
+Week 13: Iteration	for loop fitting 30 models (lines 278–288); for loop for screening (lines 305–311)
 
