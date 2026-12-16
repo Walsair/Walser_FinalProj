@@ -4,7 +4,7 @@ format: gfm
 editor: visual
 ---
 
-## Introduction
+## Introduction:
 
 This project uses forest structure data I collected in 2026 from 40 plots (30 × 30 m) in the Pinaleño Mountains, Arizona, for the habitat analysis of the Mount Graham red squirrel. Twenty plots are paired Turkey Flat plots: 10 occupied midden plots (used, MG) and 10 paired control plots (available, MGC). The other 20 are random plots on West Peak (WP), a possible translocation/reintroduction area. The raw data are five spreadsheets: plot information, trees, ground cover, densiometer readings and downed logs.
 
