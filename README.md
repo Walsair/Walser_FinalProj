@@ -33,7 +33,7 @@ Log_Data.csv	One row per downed log (≥ 2 m long, ≥ 20 cm large-end diameter)
 
 # How to run
 
-1. Clone the repository and open Final_Project.Rproj in RStudio.
+1. Clone the repository and open Walser_FinalProj.Rproj in RStudio.
 2. Install the packages if needed: tidyverse, vegan and survival.
 3. Open code/Walser_Final_Proj_Script_FIN.qmd and click Render. There is only one Quarto file, 
 and it runs from top to bottom. All file paths are relative, so no changes are needed.
@@ -65,4 +65,3 @@ Week 12: Making Choices	if/else statement labeling covariates retained or droppe
 
 Week 13: Iteration	for loop fitting 30 models (lines 278–288); for loop for screening (lines 305–311)
 
-H
